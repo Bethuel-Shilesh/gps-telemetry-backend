@@ -47,10 +47,13 @@ public class Gt06TcpHandler extends ChannelInboundHandlerAdapter {
 
         ByteBuf buffer = (ByteBuf) msg;
 
-        byte[] bytes =
-                new byte[buffer.readableBytes()];
-
-        buffer.readBytes(bytes);
+        byte[] bytes;
+        try {
+            bytes = new byte[buffer.readableBytes()];
+            buffer.readBytes(bytes);
+        } finally {
+            buffer.release();
+        }
 
         logger.info(
                 "Received TCP data: {} bytes",
@@ -62,7 +65,9 @@ public class Gt06TcpHandler extends ChannelInboundHandlerAdapter {
 
     private void handlePacket(byte[] packet) {
 
-        decoder.decode(packet);
+        if (!decoder.decode(packet)) {
+            return;
+        }
 
         if (currentContext != null && packet.length >= 10) {
 

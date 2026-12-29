@@ -18,13 +18,13 @@ public class Gt06PacketDecoder {
         this.telemetryService = telemetryService;
     }
 
-    public void decode(byte[] data) {
+    public boolean decode(byte[] data) {
 
         logger.info("---- GT06 PACKET ----");
 
         if (data == null || data.length < 8) {
             logger.warn("INVALID: Packet too short");
-            return;
+            return false;
         }
 
         logger.debug("Packet length: {} bytes", data.length);
@@ -32,7 +32,7 @@ public class Gt06PacketDecoder {
 
         if (!hasValidHeader(data)) {
             logger.warn("INVALID: Unknown packet header");
-            return;
+            return false;
         }
 
         int lengthField = data[2] & 0xFF;
@@ -44,7 +44,7 @@ public class Gt06PacketDecoder {
                     expectedLength,
                     data.length
             );
-            return;
+            return false;
         }
 
         int protocolNumber = data[3] & 0xFF;
@@ -56,12 +56,12 @@ public class Gt06PacketDecoder {
 
         if (!hasValidStopBits(data)) {
             logger.warn("INVALID: Stop bits");
-            return;
+            return false;
         }
 
         if (!hasValidCrc(data)) {
             logger.warn("INVALID: CRC check failed");
-            return;
+            return false;
         }
 
         logger.info("GT06 PACKET VALID");
@@ -77,6 +77,7 @@ public class Gt06PacketDecoder {
         );
 
         logger.info("---------------------");
+        return true;
     }
 
     private boolean hasValidHeader(byte[] data) {

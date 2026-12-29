@@ -37,6 +37,9 @@ public class Gt06PacketFramer {
 
         if (start == -1) {
             buffer.reset();
+            if (bytes[bytes.length - 1] == 0x78) {
+                buffer.write(0x78);
+            }
             return;
         }
 
