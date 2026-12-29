@@ -140,6 +140,8 @@ function App() {
       }
 
       const data = await response.json()
+      if (signal.aborted) return
+
       const items = Array.isArray(data)
         ? data
         : Array.isArray(data.content)
@@ -155,7 +157,7 @@ function App() {
       })
       setConnection('connected')
     } catch (err) {
-      if (err.name === 'AbortError') return
+      if (signal.aborted || err.name === 'AbortError') return
 
       setError(
         `${err.message || 'Request failed'}. Check that Spring Boot is running on port 8080.`
@@ -170,7 +172,11 @@ function App() {
 
   useEffect(() => {
     const controller = new AbortController()
-    loadTelemetry(controller.signal)
+    queueMicrotask(() => {
+      if (!controller.signal.aborted) {
+        loadTelemetry(controller.signal)
+      }
+    })
     return () => controller.abort()
   }, [loadTelemetry, refreshKey])
 
